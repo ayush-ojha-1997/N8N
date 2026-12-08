@@ -1,0 +1,16 @@
+{
+  "name": "n8n Tomcat Calendar Lab",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-22.04",
+  "remoteUser": "vscode",
+  "forwardPorts": [
+    8080
+  ],
+  "portsAttributes": {
+    "8080": {
+      "label": "Calendar application",
+      "onAutoForward": "notify"
+    }
+  },
+  "postStartCommand": "bash .devcontainer/n8n-calendar-lab-1796726329885-ej0vvb/provision.sh",
+  "waitFor": "postStartCommand"
+}
