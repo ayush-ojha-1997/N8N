@@ -1,0 +1,92 @@
+name: Middleware disk housekeeping lab
+on:
+  push:
+    branches: ['n8n-disk-lab-*']
+    paths: ['.github/workflows/n8n-disk-lab.yml', '.n8n-disk-lab/cleanup.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  disk-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read cleanup request
+        id: request
+        if: hashFiles('.n8n-disk-lab/cleanup.json') != ''
+        run: echo "run_id=$(jq -er '.run_id | tonumber' .n8n-disk-lab/cleanup.json)" >> "$GITHUB_OUTPUT"
+      - name: Restore previous lab files
+        if: hashFiles('.n8n-disk-lab/cleanup.json') != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: disk-lab-files
+          run-id: ${{ steps.request.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: /tmp/n8n-disk-restore
+      - name: Measure disk and perform requested stage
+        shell: bash
+        run: |
+          set -euo pipefail
+          LAB=$(mktemp -d /tmp/n8n-disk-lab.XXXXXX)
+          export LAB
+          sudo mount -t tmpfs -o size=100M,mode=0700,uid=$(id -u),gid=$(id -g) tmpfs "$LAB"
+          trap 'sudo umount "$LAB"; rmdir "$LAB"' EXIT
+          if [[ -f .n8n-disk-lab/cleanup.json ]]; then
+            tar -xf /tmp/n8n-disk-restore/lab.tar -C "$LAB"
+          else
+            for i in $(seq 1 7); do
+              dd if=/dev/zero of="$LAB/old-$i.log" bs=1M count=10 status=none
+              touch -d '75 days ago' "$LAB/old-$i.log"
+            done
+            for i in $(seq 1 2); do
+              dd if=/dev/zero of="$LAB/recent-$i.log" bs=1M count=11 status=none
+              touch -d '7 days ago' "$LAB/recent-$i.log"
+            done
+          fi
+          usage(){ df -P "$LAB" | awk 'NR==2 {gsub(/%/,"",$5);print $5}'; }
+          before=$(usage)
+          echo "BEFORE: $before% used"
+          df -h "$LAB"
+          [[ "$before" -gt 90 ]]
+          {
+            echo "## Disk housekeeping lab"
+            echo "Before: **$before% used**"
+            echo '### Files before'
+            echo '```'
+            ls -lh --time-style=long-iso "$LAB"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ -f .n8n-disk-lab/cleanup.json ]]; then
+            cutoff=$(date -d '2 months ago' +%s)
+            deleted=0
+            reclaimed=0
+            while IFS= read -r -d '' file; do
+              modified=$(stat -c %Y "$file")
+              if (( modified < cutoff )); then
+                bytes=$(stat -c %s "$file")
+                echo "Deleting ${file##*/} ($bytes bytes)"
+                rm -- "$file"
+                deleted=$((deleted+1))
+                reclaimed=$((reclaimed+bytes))
+              fi
+            done < <(find "$LAB" -maxdepth 1 -type f -name 'old-*.log' -print0)
+            after=$(usage)
+            free=$((100-after))
+            echo "AFTER: $after% used, $free% free"
+            df -h "$LAB"
+            [[ "$deleted" -eq 7 && "$free" -gt 30 ]]
+            [[ -f "$LAB/recent-1.log" && -f "$LAB/recent-2.log" ]]
+            { echo "Deleted **$deleted** files; reclaimed **$((reclaimed/1048576)) MiB**"; echo "After: **$after% used / $free% free**"; echo "Recent files retained: 2"; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            mkdir -p /tmp/n8n-disk-artifact
+            tar -cf /tmp/n8n-disk-artifact/lab.tar -C "$LAB" .
+            echo "Seed complete. Run Part 2 using the same lab branch." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('.n8n-disk-lab/cleanup.json') == ''
+        with:
+          name: disk-lab-files
+          path: /tmp/n8n-disk-artifact/lab.tar
+          retention-days: 3
+          if-no-files-found: error
