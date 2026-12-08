@@ -1,0 +1,20 @@
+{
+  "name": "n8n Disk Housekeeping Lab",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-22.04",
+  "remoteUser": "vscode",
+  "runArgs": [
+    "--cap-add=SYS_ADMIN",
+    "--security-opt=apparmor=unconfined"
+  ],
+  "forwardPorts": [
+    8765
+  ],
+  "portsAttributes": {
+    "8765": {
+      "label": "Disk housekeeping dashboard",
+      "onAutoForward": "notify"
+    }
+  },
+  "postStartCommand": "nohup setsid python3 .devcontainer/n8n-disk-space-1796728478463-nk2ox0/dashboard.py > \"$HOME/disk-lab.log\" 2>&1 < /dev/null &",
+  "waitFor": "postCreateCommand"
+}
