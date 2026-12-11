@@ -1,0 +1,11 @@
+{
+  "codespace": "n8n-ssl-native-lab-v6694r774vpr2wxw5",
+  "phase": "before",
+  "ok": true,
+  "days": 2,
+  "expiry": "Dec 13 00:14:06 2026 GMT",
+  "fingerprint": "d3be109c122d50beb6c5137efa19f9482be18d18d0cf6025a20380eec607267a",
+  "tls": "TLSv1.3",
+  "path": "/usr/share/tomcat-ssl-lab/conf/server.p12",
+  "http": 200
+}
