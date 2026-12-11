@@ -1,0 +1,26 @@
+{
+  "codespace": "n8n-ssl-native-lab-69wrx7776xxh54qj",
+  "phase": "after",
+  "ok": true,
+  "days": 365,
+  "issued": "Dec 11 00:38:21 2026 GMT",
+  "expiry": "Dec 11 00:38:21 2027 GMT",
+  "fingerprint": "d6476242664cc0215dd572b7d68ce9b555e2e9fa82ddcba4138ac6c543ade391",
+  "tls": "TLSv1.3",
+  "path": "/usr/share/tomcat-ssl-lab/conf/server.p12",
+  "http": 200,
+  "backup": "/usr/share/tomcat-ssl-lab/backups/server-before.p12",
+  "checks": 2,
+  "before": {
+    "codespace": "n8n-ssl-native-lab-69wrx7776xxh54qj",
+    "phase": "before",
+    "ok": true,
+    "days": 2,
+    "issued": "Dec 11 00:36:10 2026 GMT",
+    "expiry": "Dec 13 00:36:10 2026 GMT",
+    "fingerprint": "5cb57c8c8ac1c06b4cd8f85ebb5f548911d912a38fbf4c5684f371709a028d1e",
+    "tls": "TLSv1.3",
+    "path": "/usr/share/tomcat-ssl-lab/conf/server.p12",
+    "http": 200
+  }
+}
