@@ -1,0 +1,17 @@
+{
+  "name": "Tomcat SSL Native Lab",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "remoteUser": "vscode",
+  "forwardPorts": [
+    8443
+  ],
+  "portsAttributes": {
+    "8443": {
+      "label": "Tomcat lab HTTPS",
+      "protocol": "https",
+      "onAutoForward": "notify"
+    }
+  },
+  "postStartCommand": "setsid -f bash .devcontainer/n8n-ssl-native/install.sh </dev/null >>\"$HOME/ssl-native.log\" 2>&1",
+  "waitFor": "postStartCommand"
+}
