@@ -1,0 +1,32 @@
+{
+  "name": "Tomcat SSL Native Lab",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "remoteUser": "vscode",
+  "forwardPorts": [
+    8080,
+    8443
+  ],
+  "portsAttributes": {
+    "8080": {
+      "label": "Certificate status dashboard",
+      "protocol": "http",
+      "onAutoForward": "notify"
+    },
+    "8443": {
+      "label": "Actual Tomcat TLS endpoint",
+      "protocol": "https",
+      "onAutoForward": "notify"
+    }
+  },
+  "postStartCommand": [
+    "bash",
+    "-c",
+    "set -o pipefail; cd \"${containerWorkspaceFolder}\" && bash .devcontainer/n8n-ssl-native/install.sh start 2>&1 | tee -a \"$HOME/ssl-native.log\""
+  ],
+  "waitFor": "postCreateCommand",
+  "postCreateCommand": [
+    "bash",
+    "-c",
+    "set -o pipefail; cd \"${containerWorkspaceFolder}\" && bash .devcontainer/n8n-ssl-native/install.sh start 2>&1 | tee -a \"$HOME/ssl-native.log\""
+  ]
+}
